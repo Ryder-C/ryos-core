@@ -233,6 +233,8 @@ in {
                 apiKey._secret = secretFile "sonarr-api";
                 hostConfig.password = secretValue "arr-password";
                 hostConfig.bindAddress = arrBind;
+                # Import episodes even while the title is still TBA.
+                mediaManagement.episodeTitleRequired = "never";
               };
             };
             sonarr-anime = {
@@ -242,6 +244,8 @@ in {
                 apiKey._secret = secretFile "sonarr-anime-api";
                 hostConfig.password = secretValue "arr-password";
                 hostConfig.bindAddress = arrBind;
+                # Import episodes even while the title is still TBA.
+                mediaManagement.episodeTitleRequired = "never";
               };
             };
 
