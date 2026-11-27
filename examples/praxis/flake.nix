@@ -34,6 +34,7 @@
         ry.flatpak.plex
         ry.flatpak.hytale
         ry.tailscale
+        ry.determinate
         ry.gpu-screen-recorder
         ry.gpu-screen-recorder.replay
         ry.obs
@@ -45,11 +46,7 @@
       ];
 
       aspect = {
-        nixos = {
-          pkgs,
-          lib,
-          ...
-        }: {
+        nixos = {pkgs, ...}: {
           imports = [./hardware-configuration.nix];
 
           # `pinned` builds the kernel against the nixpkgs lantian's Hydra used,
@@ -59,7 +56,6 @@
           boot.kernelModules = ["wacom"];
 
           nix = {
-            package = lib.mkForce pkgs.lix;
             settings = {
               # lantian's attic cache (nix-cachyos-kernel's) is off for now:
               # attic.xuyh0120.win resolves to unroutable addresses (198.18.0.8,

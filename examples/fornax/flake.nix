@@ -55,6 +55,7 @@
         ry.audio
         ry.rgb
         ry.tailscale
+        ry.determinate
         ry.homepage
         ry.caddy
         ry.vaultwarden

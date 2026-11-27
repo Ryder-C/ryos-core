@@ -29,6 +29,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     den.url = "github:denful/den";
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
     drainarr = {
       url = "github:ryder-c/drainarr";
       inputs.nixpkgs.follows = "nixpkgs";
