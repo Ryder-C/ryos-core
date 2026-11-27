@@ -12,6 +12,11 @@
     sonarr-anime = 8990;
     prowlarr = 9696;
   };
+  # nixflix binds the *arrs to 127.0.0.1 by default; listen everywhere so
+  # they stay reachable over Tailscale (tailscale0 is a trusted interface).
+  # 0.0.0.0 rather than "*", since nixflix's API scripts curl
+  # http://<bindAddress>:<port>.
+  arrBind = "0.0.0.0";
 in {
   flake-file.inputs = {
     vpnconfinement.url = "github:Maroka-chan/VPN-Confinement";
@@ -217,6 +222,7 @@ in {
               config = {
                 apiKey._secret = secretFile "prowlarr-api";
                 hostConfig.password = secretValue "arr-password";
+                hostConfig.bindAddress = arrBind;
               };
             };
 
@@ -226,6 +232,7 @@ in {
               config = {
                 apiKey._secret = secretFile "sonarr-api";
                 hostConfig.password = secretValue "arr-password";
+                hostConfig.bindAddress = arrBind;
               };
             };
             sonarr-anime = {
@@ -234,6 +241,7 @@ in {
               config = {
                 apiKey._secret = secretFile "sonarr-anime-api";
                 hostConfig.password = secretValue "arr-password";
+                hostConfig.bindAddress = arrBind;
               };
             };
 
@@ -243,6 +251,7 @@ in {
               config = {
                 apiKey._secret = secretFile "radarr-api";
                 hostConfig.password = secretValue "arr-password";
+                hostConfig.bindAddress = arrBind;
               };
             };
 
