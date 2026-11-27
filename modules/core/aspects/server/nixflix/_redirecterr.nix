@@ -49,6 +49,28 @@
           apply: sonarr
     '';
   in {
+    # Seerr's webhook agent feeds Redirecterr. nixflix's seerr-notifications
+    # disables every agent it isn't told about, so declare it here. Only
+    # "Request Pending Approval" fires it. jsonPayload stays null, which keeps
+    # the Redirecterr template already saved in Seerr.
+    nixflix.notif.webhook = {
+      url = "http://localhost:8481/webhook";
+      seerr = {
+        enable = true;
+        onMediaAutoRequested = false;
+        onMediaPending = true;
+        onMediaAutoApproved = false;
+        onMediaApproved = false;
+        onMediaDeclined = false;
+        onMediaAvailable = false;
+        onMediaFailed = false;
+        onIssueCreated = false;
+        onIssueComment = false;
+        onIssueResolved = false;
+        onIssueReopened = false;
+      };
+    };
+
     systemd.services."${config.virtualisation.oci-containers.backend}-redirecterr" = {
       serviceConfig.RuntimeDirectory = "redirecterr";
       preStart = ''
