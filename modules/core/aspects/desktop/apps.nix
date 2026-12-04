@@ -109,6 +109,7 @@ in {
         ...
       }: {
         home.packages = rylib.availableOn pkgs lib (with pkgs; [
+          bambu-studio
           kicad
           lorien
           orca-slicer
