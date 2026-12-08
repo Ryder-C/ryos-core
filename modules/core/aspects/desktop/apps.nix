@@ -109,7 +109,7 @@ in {
         ...
       }: {
         home.packages = rylib.availableOn pkgs lib (with pkgs; [
-          (bambu-studio.override {withNvidiaGLWorkaround = true;})
+          bambu-studio
           kicad
           lorien
           orca-slicer

@@ -3,6 +3,13 @@ let
     btop = prev.btop.override {cudaSupport = true;};
     blender = prev.blender.override {cudaSupport = true;};
   };
+
+  # Bambu Studio's 3D viewport (build plate) renders blank on Wayland with
+  # NVIDIA's GL; this routes it through Mesa + zink.
+  # https://github.com/NixOS/nixpkgs/issues/498311
+  glOverlay = _final: prev: {
+    bambu-studio = prev.bambu-studio.override {withNvidiaGLWorkaround = true;};
+  };
 in {
   # Reads host facts: nvidia.open (bool) and nvidia.driver (nvidiaPackages attr).
   ry.nvidia = {
@@ -41,7 +48,7 @@ in {
       ];
 
       # stablePkgs picks this up too (defaults.nix shares the overlay list).
-      nixpkgs.overlays = [cudaOverlay];
+      nixpkgs.overlays = [cudaOverlay glOverlay];
     };
 
     homeManager = {pkgs, ...}: {
