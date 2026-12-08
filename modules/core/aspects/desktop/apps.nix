@@ -61,6 +61,7 @@ in {
             gifsicle
             imv
             jellyfin-desktop
+            mpv
             libvlc
           ]);
 
