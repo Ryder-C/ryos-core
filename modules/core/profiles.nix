@@ -4,7 +4,6 @@
     base.includes = [
       nix
       boot
-      swap
       locale
       power
       networking
