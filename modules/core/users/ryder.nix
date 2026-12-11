@@ -19,6 +19,7 @@
         linger = true;
       };
       nix.settings.allowed-users = ["ryder"];
+      nix.settings.trusted-users = ["ryder"];
 
       # ryder's SSH key is what agenix decrypts core secrets with.
       age.identityPaths = ["${config.users.users.ryder.home}/.ssh/id_ed25519"];
