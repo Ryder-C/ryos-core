@@ -137,9 +137,15 @@ in {
       ];
       aspect = {
         includes = [fakeDisk];
-        nixos.services.claude-discord-bot.settings = {
-          guild_id = 1;
-          admins = [1];
+        nixos = {pkgs, ...}: {
+          services.claude-discord-bot = {
+            # The real package comes from the host flake's own input.
+            package = pkgs.writeShellScriptBin "claude-discord-bot" "";
+            settings = {
+              guild_id = 1;
+              admins = [1];
+            };
+          };
         };
       };
     };

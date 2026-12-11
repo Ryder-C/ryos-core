@@ -4,17 +4,12 @@
 # Host secrets: claude-bot-discord (bot token), claude-bot-anthropic (API key),
 # claude-bot-stripe (secret key; sk_test_… while testing).
 # The host also sets, in its `aspect.nixos`:
+#   services.claude-discord-bot.package (from a claude-discord-bot input in
+#     the host's own flake, so only that host has to fetch it)
 #   services.claude-discord-bot.settings.guild_id / .admins
-{inputs, ...}: {
-  # A local checkout until the bot has a remote.
-  flake-file.inputs.claude-discord-bot = {
-    url = "path:/shared/claude-discord-bot";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
-
+_: {
   ry.claude-bot.nixos = {
     lib,
-    pkgs,
     secretFile,
     ...
   }: {
@@ -22,8 +17,6 @@
 
     services.claude-discord-bot = {
       enable = true;
-      package = lib.mkDefault inputs.claude-discord-bot.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
       discordTokenFile = secretFile "claude-bot-discord";
       anthropicApiKeyFile = secretFile "claude-bot-anthropic";
       stripeSecretKeyFile = secretFile "claude-bot-stripe";
