@@ -7,8 +7,19 @@ let
   # Bambu Studio's 3D viewport (build plate) renders blank on Wayland with
   # NVIDIA's GL; this routes it through Mesa + zink.
   # https://github.com/NixOS/nixpkgs/issues/498311
+  # The override makes it uncacheable (it's also unfree), so it always builds
+  # locally; at ~2-3 GiB per cc1plus, 8 jobs OOM'd the 30 GiB desktop.
+  # Capping NIX_BUILD_CORES in preBuild takes effect before ninja reads it.
   glOverlay = _final: prev: {
-    bambu-studio = prev.bambu-studio.override {withNvidiaGLWorkaround = true;};
+    bambu-studio =
+      (prev.bambu-studio.override {withNvidiaGLWorkaround = true;}).overrideAttrs
+      (old: {
+        preBuild =
+          (old.preBuild or "")
+          + ''
+            export NIX_BUILD_CORES=$(( NIX_BUILD_CORES < 4 ? NIX_BUILD_CORES : 4 ))
+          '';
+      });
   };
 in {
   # Reads host facts: nvidia.open (bool) and nvidia.driver (nvidiaPackages attr).
