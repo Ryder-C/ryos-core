@@ -17,6 +17,7 @@
   # 0.0.0.0 rather than "*", since nixflix's API scripts curl
   # http://<bindAddress>:<port>.
   arrBind = "0.0.0.0";
+  hasSilo = config: config.virtualisation.oci-containers.containers ? silo;
 in {
   flake-file.inputs = {
     vpnconfinement.url = "github:Maroka-chan/VPN-Confinement";
@@ -281,11 +282,34 @@ in {
           };
         };
 
-        vhost = [
+        vhost = {
+          config,
+          pkgs,
+          lib,
+          ...
+        }: [
           {
             domain = "ryder.rs";
             sub = "media";
-            port = ports.jellyfin;
+            port =
+              if hasSilo config
+              then 8090
+              else ports.jellyfin;
+            # Keep Silo's /library/<id> and /search on the native listener.
+            # Jellyfin apps use mixed-case API paths and /socket for events.
+            extraConfig = lib.optionalString (hasSilo config) ''
+              @jellyfin path_regexp (?i)^/(Artists|Audio|Branding|ClientLog|DisplayPreferences|Episode|Genres|Items|Library/(MediaFolders|VirtualFolders|Media/Updated)|Localization|MediaSegments|Movies|Packages|Persons|Playback|Plugins|QuickConnect|Search/Hints|Sessions|Shows|socket|Studios|SyncPlay|System|UserFavoriteItems|UserImage|UserItems|UserPlayedItems|Users|UserViews|Videos)(/|$)
+              reverse_proxy @jellyfin 127.0.0.1:8097
+
+              # WebView clients load Jellyfin Web here before calling the API.
+              redir /web /web/ 308
+              handle_path /web/* {
+                root * ${pkgs.jellyfin-web}/share/jellyfin-web
+                file_server {
+                  disable_canonical_uris
+                }
+              }
+            '';
           }
           {
             domain = "ryder.rs";
@@ -306,18 +330,26 @@ in {
             };
           };
         in [
-          {
-            group = "Media";
-            name = "Jellyfin";
-            href = "https://media.ryder.rs";
-            icon = "jellyfin";
-            widget = {
-              type = "jellyfin";
-              url = "http://localhost:${toString ports.jellyfin}";
-              key = key "jellyfin-api";
-              version = 2;
-            };
-          }
+          (
+            if hasSilo config
+            then {
+              group = "Media";
+              name = "Silo";
+              href = "https://media.ryder.rs";
+            }
+            else {
+              group = "Media";
+              name = "Jellyfin";
+              href = "https://media.ryder.rs";
+              icon = "jellyfin";
+              widget = {
+                type = "jellyfin";
+                url = "http://localhost:${toString ports.jellyfin}";
+                key = key "jellyfin-api";
+                version = 2;
+              };
+            }
+          )
           {
             group = "Media";
             name = "Seerr";

@@ -1,5 +1,4 @@
-# Keep the first-run wizard private. Forward 8090 (web) and 8097
-# (Jellyfin clients) over SSH while evaluating Silo alongside Jellyfin.
+# Caddy serves both listeners at media.ryder.rs.
 {
   nixos = {
     config,
@@ -22,6 +21,9 @@
         "${state}/download-artifacts:/tmp/silo-download-artifacts"
       ];
       environment = {
+        SILO_PUBLIC_URL = "https://media.ryder.rs";
+        SILO_JELLYFIN_ENABLED = "true";
+        SILO_JELLYFIN_PUBLIC_URL = "https://media.ryder.rs";
         ENABLE_REDIS = "true";
         PGID = "169"; # media on fornax, as in OnePacerr
         TZ = "America/Los_Angeles";
