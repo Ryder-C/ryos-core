@@ -16,7 +16,6 @@ in {
         ...
       }: {
         home.packages = rylib.availableOn pkgs lib (with pkgs; [
-          chatgpt
           obsidian
           zathura
           tdf
@@ -24,6 +23,8 @@ in {
           kdePackages.kleopatra
           zoom-us
           todo
+          # From llm-agents.nix (declared in ry.ai), which tracks releases daily.
+          (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.chatgpt or null)
         ]);
         home.shellAliases.pdf = "tdf";
       };
