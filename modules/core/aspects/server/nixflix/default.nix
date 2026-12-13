@@ -350,6 +350,7 @@ in {
         };
       };
 
+      silo = import ./_silo.nix;
       onepace = import ./_onepace.nix;
       bazarr = import ./_bazarr.nix;
       autobrr = import ./_autobrr.nix;

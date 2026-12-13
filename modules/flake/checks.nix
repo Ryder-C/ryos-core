@@ -121,6 +121,7 @@ in {
         ry.minecraft
         ry.guessr
         ry.nixflix
+        ry.nixflix.silo
         ry.nixflix.onepace
         ry.nixflix.bazarr
         ry.nixflix.autobrr

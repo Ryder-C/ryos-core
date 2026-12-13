@@ -64,6 +64,7 @@
         ry.guessr
         ry.matrix
         ry.nixflix
+        ry.nixflix.silo
         ry.nixflix.onepace
         ry.nixflix.bazarr
         ry.nixflix.autobrr
