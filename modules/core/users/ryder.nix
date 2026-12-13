@@ -33,6 +33,11 @@
         hostname = "voron0.local";
         user = "pi";
       };
+      # Home server, reached over Tailscale (MagicDNS).
+      matchBlocks.fornax = {
+        hostname = "fornax.stork-mulley.ts.net";
+        user = "ryder";
+      };
     };
   };
 }
