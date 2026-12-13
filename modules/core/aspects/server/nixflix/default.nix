@@ -17,7 +17,6 @@
   # 0.0.0.0 rather than "*", since nixflix's API scripts curl
   # http://<bindAddress>:<port>.
   arrBind = "0.0.0.0";
-  hasSilo = config: config.virtualisation.oci-containers.containers ? silo;
 in {
   flake-file.inputs = {
     vpnconfinement.url = "github:Maroka-chan/VPN-Confinement";
@@ -51,7 +50,10 @@ in {
           secretValue,
           ...
         }: {
-          imports = [inputs.nixflix.nixosModules.default];
+          imports = [
+            inputs.nixflix.nixosModules.default
+            {options.ryos.silo = lib.mkEnableOption "Silo as the primary media server";}
+          ];
 
           # Silo reaches Seerr via host.containers.internal. Keep direct
           # access off the LAN; Caddy and Redirecterr still use loopback.
@@ -291,12 +293,12 @@ in {
             domain = "ryder.rs";
             sub = "media";
             port =
-              if hasSilo config
+              if config.ryos.silo
               then 8090
               else ports.jellyfin;
             # Keep Silo's /library/<id> and /search on the native listener.
             # Jellyfin apps use mixed-case API paths and /socket for events.
-            extraConfig = lib.optionalString (hasSilo config) ''
+            extraConfig = lib.optionalString config.ryos.silo ''
               @jellyfin path_regexp (?i)^/(Artists|Audio|Branding|ClientLog|DisplayPreferences|Episode|Genres|Items|Library/(MediaFolders|VirtualFolders|Media/Updated)|Localization|MediaSegments|Movies|Packages|Persons|Playback|Plugins|QuickConnect|Search/Hints|Sessions|Shows|socket|Studios|SyncPlay|System|UserFavoriteItems|UserImage|UserItems|UserPlayedItems|Users|UserViews|Videos|web)(/|$)
               reverse_proxy @jellyfin 127.0.0.1:8097
             '';
@@ -321,7 +323,7 @@ in {
           };
         in [
           (
-            if hasSilo config
+            if config.ryos.silo
             then {
               group = "Media";
               name = "Silo";

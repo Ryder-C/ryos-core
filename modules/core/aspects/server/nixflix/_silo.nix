@@ -8,6 +8,7 @@
   }: let
     state = "/var/lib/nixflix/silo";
   in {
+    ryos.silo = true;
     hardware.nvidia-container-toolkit.enable = true;
 
     virtualisation.oci-containers.containers.silo = {

@@ -1,6 +1,4 @@
-# Frees disk space by removing the least-watched media, judged by
-# janitorr-stats. Host secrets: radarr-api, sonarr-api, sonarr-anime-api,
-# jellyfin-api.
+# Use Silo history when present, otherwise Janitorr's Jellyfin history.
 {inputs, ...}: {
   flake-file.inputs.drainarr = {
     url = "github:ryder-c/drainarr";
@@ -10,10 +8,14 @@
   ry.nixflix.provides.drainarr = {
     nixos = {
       config,
+      lib,
+      host,
       pkgs,
       secretValue,
       ...
     }: let
+      hasSilo = config.ryos.silo;
+      hasKey = host.secrets ? silo-api-path;
       janitorrStatsPort = 8083;
 
       janitorrStatsApplicationYml = pkgs.writeText "janitorr-stats-application.yml" ''
@@ -37,8 +39,12 @@
     in {
       imports = [inputs.drainarr.nixosModules.default];
 
+      warnings =
+        lib.optional (hasSilo && !hasKey)
+        "Drainarr needs a Silo API key. Set facts.secrets.silo-api-path to its runtime path.";
+
       services.drainarr = {
-        enable = true;
+        enable = !hasSilo || hasKey;
         settings = {
           dry_run = false;
           disk_path = "/storage";
@@ -46,10 +52,17 @@
           check_interval = "30m";
           min_added_age = "12d";
 
-          stats = {
-            kind = "janitorr";
-            url = "http://localhost:${toString janitorrStatsPort}";
-          };
+          stats =
+            if hasSilo
+            then {
+              kind = "silo";
+              url = "http://127.0.0.1:8090/";
+              api_key = "@SILO_API_KEY@";
+            }
+            else {
+              kind = "janitorr";
+              url = "http://localhost:${toString janitorrStatsPort}";
+            };
 
           radarr = [
             {
@@ -73,7 +86,19 @@
         };
       };
 
-      users = {
+      # Only the placeholder enters the store. The module installs config.toml
+      # read-only before we substitute the credential in its runtime copy.
+      systemd.services.drainarr = lib.mkIf (hasSilo && hasKey) {
+        unitConfig.RequiresMountsFor = "/storage";
+        serviceConfig = {
+          LoadCredential = "silo-api:${host.secrets.silo-api-path}";
+          ExecStartPre = lib.mkAfter [
+            "+${lib.getExe pkgs.replace-secret} @SILO_API_KEY@ %d/silo-api /run/drainarr/config.toml"
+          ];
+        };
+      };
+
+      users = lib.mkIf (!hasSilo) {
         groups.janitorr-stats = {};
         users.janitorr-stats = {
           isSystemUser = true;
@@ -83,12 +108,12 @@
         };
       };
 
-      systemd.tmpfiles.rules = [
+      systemd.tmpfiles.rules = lib.mkIf (!hasSilo) [
         "d /var/lib/janitorr-stats 0750 janitorr-stats janitorr-stats -"
         "d /var/lib/janitorr-stats/data 0750 janitorr-stats janitorr-stats -"
       ];
 
-      virtualisation.oci-containers.containers.janitorr-stats = {
+      virtualisation.oci-containers.containers.janitorr-stats = lib.mkIf (!hasSilo) {
         image = "ghcr.io/schaka/janitorr-stats:stable-sqlite";
         volumes = [
           "${janitorrStatsApplicationYml}:/work/config/application.yml:ro"
