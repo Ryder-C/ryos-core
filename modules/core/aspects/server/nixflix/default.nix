@@ -284,7 +284,6 @@ in {
 
         vhost = {
           config,
-          pkgs,
           lib,
           ...
         }: [
@@ -298,17 +297,8 @@ in {
             # Keep Silo's /library/<id> and /search on the native listener.
             # Jellyfin apps use mixed-case API paths and /socket for events.
             extraConfig = lib.optionalString (hasSilo config) ''
-              @jellyfin path_regexp (?i)^/(Artists|Audio|Branding|ClientLog|DisplayPreferences|Episode|Genres|Items|Library/(MediaFolders|VirtualFolders|Media/Updated)|Localization|MediaSegments|Movies|Packages|Persons|Playback|Plugins|QuickConnect|Search/Hints|Sessions|Shows|socket|Studios|SyncPlay|System|UserFavoriteItems|UserImage|UserItems|UserPlayedItems|Users|UserViews|Videos)(/|$)
+              @jellyfin path_regexp (?i)^/(Artists|Audio|Branding|ClientLog|DisplayPreferences|Episode|Genres|Items|Library/(MediaFolders|VirtualFolders|Media/Updated)|Localization|MediaSegments|Movies|Packages|Persons|Playback|Plugins|QuickConnect|Search/Hints|Sessions|Shows|socket|Studios|SyncPlay|System|UserFavoriteItems|UserImage|UserItems|UserPlayedItems|Users|UserViews|Videos|web)(/|$)
               reverse_proxy @jellyfin 127.0.0.1:8097
-
-              # WebView clients load Jellyfin Web here before calling the API.
-              redir /web /web/ 308
-              handle_path /web/* {
-                root * ${pkgs.jellyfin-web}/share/jellyfin-web
-                file_server {
-                  disable_canonical_uris
-                }
-              }
             '';
           }
           {
