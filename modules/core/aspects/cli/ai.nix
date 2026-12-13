@@ -4,7 +4,10 @@
   ...
 }: {
   flake-file.inputs = {
-    claude-code.url = "github:sadjow/claude-code-nix";
+    # Coding agents (claude-code, codex, opencode, pi) and the ChatGPT desktop
+    # app, updated daily. Not following nixpkgs: it is only tested against its
+    # own pin, and that is what cache.numtide.com has prebuilt.
+    llm-agents.url = "github:numtide/llm-agents.nix";
     humanizer = {
       url = "github:blader/humanizer";
       flake = false;
@@ -43,8 +46,12 @@
       };
     };
 
+    nixos.nix.settings = {
+      substituters = ["https://cache.numtide.com"];
+      trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];
+    };
+
     nixos.nixpkgs.overlays = [
-      inputs.claude-code.overlays.default
       # aioboto3/fastmcp installCheck tests fail with "Duplicate 'Server'
       # header" on newer aiohttp; both are pulled in by mcp-nixos.
       (_final: prev: {
@@ -62,7 +69,9 @@
       lib,
       pkgs,
       ...
-    }: {
+    }: let
+      agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+    in {
       programs = {
         mcp = {
           enable = true;
@@ -78,7 +87,7 @@
         claude-code = {
           enable = true;
           enableMcpIntegration = true;
-          package = pkgs.claude-code;
+          package = agents.claude-code;
           skills.humanizer = inputs.humanizer.outPath;
           lspServers.rust-analyzer = {
             command = "rust-analyzer";
@@ -96,14 +105,19 @@
         opencode = {
           enable = true;
           enableMcpIntegration = true;
+          package = agents.opencode;
         };
 
         codex = {
           enable = true;
           enableMcpIntegration = true;
+          package = agents.codex;
         };
 
-        pi-coding-agent.enable = true;
+        pi-coding-agent = {
+          enable = true;
+          package = agents.pi;
+        };
       };
 
       # Plugins outside programs.mcp (e.g. browser-use) expect uvx on PATH.

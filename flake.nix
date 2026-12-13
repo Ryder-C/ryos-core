@@ -23,7 +23,6 @@
       url = "https://github.com/catppuccin/userstyles/releases/download/all-userstyles-export/import.json";
       flake = false;
     };
-    claude-code.url = "github:sadjow/claude-code-nix";
     den.url = "github:denful/den";
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
     drainarr = {
@@ -61,6 +60,7 @@
       url = "github:kavishdevar/librepods/linux/rust";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    llm-agents.url = "github:numtide/llm-agents.nix";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
