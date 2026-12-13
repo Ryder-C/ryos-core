@@ -52,6 +52,10 @@ in {
         }: {
           imports = [inputs.nixflix.nixosModules.default];
 
+          # Silo reaches Seerr via host.containers.internal. Keep direct
+          # access off the LAN; Caddy and Redirecterr still use loopback.
+          networking.firewall.interfaces.podman0.allowedTCPPorts = [ports.seerr];
+
           systemd.services = let
             requireStorage.unitConfig.RequiresMountsFor = "/storage";
             afterPia = {
@@ -211,7 +215,8 @@ in {
 
             seerr = {
               enable = true;
-              openFirewall = true;
+              bindAddress = arrBind;
+              openFirewall = false;
               apiKey._secret = secretFile "seerr-api";
               jellyfin.adminPassword._secret = secretFile "jellyfin-admin";
             };
