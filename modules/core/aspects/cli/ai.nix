@@ -111,6 +111,9 @@
         codex = {
           enable = true;
           enableMcpIntegration = true;
+          # Merge the MCP servers into a writable config.toml on activation, so
+          # the ChatGPT/Codex app can save its own settings (theme, pet, ...).
+          mutableSettings = true;
           package = agents.codex;
         };
 
