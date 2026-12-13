@@ -16,6 +16,7 @@ in {
         ...
       }: {
         home.packages = rylib.availableOn pkgs lib (with pkgs; [
+          chatgpt
           obsidian
           zathura
           tdf
