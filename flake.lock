@@ -312,11 +312,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1781941744,
-        "narHash": "sha256-v+l6dmfprZe/5uliY779demV5p0jzFBBkcjcZpwBZio=",
+        "lastModified": 1797146801,
+        "narHash": "sha256-53KJMzlc9nbqIa388Qt8ep8Y7xvIBlwpbie8Lts8TDQ=",
         "owner": "ryder-c",
         "repo": "drainarr",
-        "rev": "ce64de4026e4a91531298c6e7e4195000830d1a6",
+        "rev": "6a14fecaee0eecb226b2ce81f923a358eeae3efd",
         "type": "github"
       },
       "original": {
