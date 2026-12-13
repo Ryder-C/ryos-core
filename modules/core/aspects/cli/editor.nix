@@ -17,7 +17,13 @@
 
     provides = {
       neovim.homeManager = {pkgs, ...}: {
-        home.packages = [inputs.nixvim.packages.${pkgs.stdenv.hostPlatform.system}.default];
+        home.packages = [
+          (inputs.nixvim.packages.${pkgs.stdenv.hostPlatform.system}.default.extend ({pkgs, ...}: {
+            # rustaceanvim's LSP integration tests time out waiting on
+            # rust-analyzer in the build sandbox.
+            plugins.rustaceanvim.package = pkgs.vimPlugins.rustaceanvim.overrideAttrs {doCheck = false;};
+          }))
+        ];
       };
 
       micro.homeManager = {
