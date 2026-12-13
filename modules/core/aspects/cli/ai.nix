@@ -65,8 +65,12 @@
             Wants = ["network-online.target"];
           };
           Service = {
-            # --no-daemon keeps it in the foreground for systemd to supervise.
-            ExecStart = "${lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex} remote-control --no-daemon";
+            # What `codex remote-control start` would spawn, kept in the
+            # foreground for systemd. It owns the shared control socket, so
+            # `codex remote-control pair` and the desktop app's SSH proxy both
+            # reach it. (`remote-control --no-daemon` opens a private socket
+            # that `pair` can't find.) Needs `codex login` on this host.
+            ExecStart = "${lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex} app-server --remote-control --listen unix://";
             Restart = "always";
             RestartSec = 5;
             # User services get a bare PATH; Codex wants bubblewrap and git,
