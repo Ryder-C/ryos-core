@@ -98,6 +98,11 @@
           enableMcpIntegration = true;
         };
 
+        codex = {
+          enable = true;
+          enableMcpIntegration = true;
+        };
+
         pi-coding-agent.enable = true;
       };
 
