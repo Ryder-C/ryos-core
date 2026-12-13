@@ -157,7 +157,7 @@ in {
               natural_scroll = true;
               scroll_factor = 0.5;
             };
-            focus.follows_mouse = true;
+            focus.follows_mouse = "sloppy";
           };
 
           workspaces.back_and_forth = true;
