@@ -133,6 +133,7 @@ in {
         ry.steam
         ry.steam.kiosk
         ry.ai
+        ry.ai.remote-control
         ry.claude-bot
       ];
       aspect = {

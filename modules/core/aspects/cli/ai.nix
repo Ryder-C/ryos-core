@@ -46,6 +46,38 @@
       };
     };
 
+    # ry.ai.remote-control: keep Codex's app-server up with remote control on,
+    # so paired devices can reach it at any time, not only while the desktop
+    # app is connected over SSH. Pair once with `codex remote-control pair`.
+    # Pairing goes through OpenAI's relay, so a paired device can run Codex
+    # here as this user.
+    # Starts at boot, since ryder lingers (users/ryder.nix).
+    provides.remote-control = {
+      homeManager = {
+        lib,
+        pkgs,
+        ...
+      }: {
+        systemd.user.services.codex-remote-control = {
+          Unit = {
+            Description = "Codex app-server with remote control";
+            After = ["network-online.target"];
+            Wants = ["network-online.target"];
+          };
+          Service = {
+            # --no-daemon keeps it in the foreground for systemd to supervise.
+            ExecStart = "${lib.getExe inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex} remote-control --no-daemon";
+            Restart = "always";
+            RestartSec = 5;
+            # User services get a bare PATH; Codex wants bubblewrap and git,
+            # and its shell tools should see the user's profile.
+            Environment = "PATH=${lib.makeBinPath [pkgs.bubblewrap pkgs.git]}:/etc/profiles/per-user/ryder/bin:/run/current-system/sw/bin";
+          };
+          Install.WantedBy = ["default.target"];
+        };
+      };
+    };
+
     nixos.nix.settings = {
       substituters = ["https://cache.numtide.com"];
       trusted-public-keys = ["niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="];

@@ -77,6 +77,7 @@
         # claude-code and the shared MCP client that ry.nixflix.arr-mcp
         # registers with.
         ry.ai
+        ry.ai.remote-control
         ry.claude-bot
       ];
 
