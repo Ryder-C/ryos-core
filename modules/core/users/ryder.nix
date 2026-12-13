@@ -17,7 +17,11 @@
         description = "ryder";
         # Keep user services (libvirt sessions, timers) alive across logout.
         linger = true;
+        # Read/write /dev/tpmrm0: the ChatGPT app keeps its device key there
+        # when authorizing this machine to control other devices.
+        extraGroups = ["tss"];
       };
+      security.tpm2.enable = true;
       nix.settings.allowed-users = ["ryder"];
       nix.settings.trusted-users = ["ryder"];
 
