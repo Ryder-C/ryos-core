@@ -51,6 +51,7 @@
       url = "github:blader/humanizer";
       flake = false;
     };
+    hush.url = "github:UMCEKO/hush";
     hytale-flatpak = {
       url = "https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-latest.flatpak";
       flake = false;
